@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Secret XP System — Altiora Labs</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Cinzel+Decorative:wght@700;900&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:       #080810;
+    --bg2:      #0d0d18;
+    --bg3:      #111120;
+    --bg4:      #16162a;
+    --gold:     #c8a84b;
+    --gold2:    #e8c96a;
+    --gold3:    #f5e0a0;
+    --goldfade: rgba(200,168,75,0.12);
+    --border:   rgba(200,168,75,0.18);
+    --white:    #f0ece0;
+    --muted:    #7a7060;
+    --red:      #a03030;
+    --redfade:  rgba(160,48,48,0.12);
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: 'Crimson Pro', Georgia, serif;
+    font-size: 18px;
+    line-height: 1.85;
+    overflow-x: hidden;
+  }
+
+  /* ─── NOISE OVERLAY ─── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  /* ─── PROGRESS BAR ─── */
+  #progress {
+    position: fixed;
+    top: 0; left: 0;
+    height: 2px;
+    width: 0%;
+    background: linear-gradient(90deg, var(--gold), var(--gold2));
+    z-index: 1000;
+    transition: width 0.1s linear;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(8,8,16,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 clamp(16px, 5vw, 60px);
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .nav-brand {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--gold);
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+
+  .nav-chapters {
+    display: flex;
+    gap: clamp(12px, 3vw, 28px);
+    list-style: none;
+  }
+
+  .nav-chapters a {
+    font-family: 'Cinzel', serif;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+
+  .nav-chapters a:hover { color: var(--gold); }
+
+  @media (max-width: 600px) {
+    .nav-chapters { display: none; }
+  }
+
+  /* ─── HERO / COVER ─── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: clamp(80px, 12vw, 140px) clamp(20px, 6vw, 80px) clamp(60px, 10vw, 100px);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-glow {
+    position: absolute;
+    width: min(700px, 90vw);
+    height: min(700px, 90vw);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(200,168,75,0.07) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(200,168,75,0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(200,168,75,0.035) 1px, transparent 1px);
+    background-size: clamp(40px, 6vw, 70px) clamp(40px, 6vw, 70px);
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 40%, transparent 100%);
+  }
+
+  .hero-label {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(9px, 1.5vw, 11px);
+    letter-spacing: 6px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: clamp(24px, 4vw, 40px);
+    opacity: 0.8;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .hero-badge {
+    width: clamp(70px, 12vw, 100px);
+    height: clamp(70px, 12vw, 100px);
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(28px, 5vw, 44px);
+    margin: 0 auto clamp(28px, 4vw, 44px);
+    position: relative;
+    box-shadow: 0 0 50px rgba(200,168,75,0.15), inset 0 0 30px rgba(200,168,75,0.05);
+    animation: fadeUp 0.8s 0.1s ease both;
+  }
+
+  .hero-badge::after {
+    content: '';
+    position: absolute;
+    inset: -8px;
+    border-radius: 50%;
+    border: 1px solid rgba(200,168,75,0.15);
+  }
+
+  .hero h1 {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(26px, 5.5vw, 64px);
+    font-weight: 900;
+    color: var(--gold2);
+    line-height: 1.15;
+    letter-spacing: clamp(0px, 0.5vw, 2px);
+    margin-bottom: clamp(12px, 2vw, 20px);
+    text-shadow: 0 0 80px rgba(200,168,75,0.25);
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+
+  .hero-sub {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(9px, 1.5vw, 12px);
+    letter-spacing: clamp(2px, 0.8vw, 5px);
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: clamp(28px, 5vw, 50px);
+    animation: fadeUp 0.8s 0.3s ease both;
+  }
+
+  .hero-divider {
+    width: clamp(60px, 10vw, 120px);
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 0 auto clamp(28px, 5vw, 50px);
+    animation: fadeUp 0.8s 0.35s ease both;
+  }
+
+  .hero-desc {
+    font-size: clamp(16px, 2.5vw, 20px);
+    color: rgba(240,236,224,0.55);
+    max-width: min(560px, 90%);
+    font-style: italic;
+    line-height: 1.8;
+    margin-bottom: clamp(40px, 7vw, 70px);
+    animation: fadeUp 0.8s 0.4s ease both;
+  }
+
+  .hero-scroll {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    animation: fadeUp 0.8s 0.5s ease both;
+  }
+
+  .hero-scroll span {
+    font-family: 'Cinzel', serif;
+    font-size: 9px;
+    letter-spacing: 4px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+
+  /* ─── CORNER DECORATIONS ─── */
+  .corners { position: absolute; inset: 0; pointer-events: none; }
+  .corner {
+    position: absolute;
+    width: clamp(24px, 4vw, 44px);
+    height: clamp(24px, 4vw, 44px);
+    border-color: rgba(200,168,75,0.25);
+    border-style: solid;
+  }
+  .corner.tl { top: clamp(16px, 3vw, 30px); left: clamp(16px, 3vw, 30px); border-width: 1px 0 0 1px; }
+  .corner.tr { top: clamp(16px, 3vw, 30px); right: clamp(16px, 3vw, 30px); border-width: 1px 1px 0 0; }
+  .corner.bl { bottom: clamp(16px, 3vw, 30px); left: clamp(16px, 3vw, 30px); border-width: 0 0 1px 1px; }
+  .corner.br { bottom: clamp(16px, 3vw, 30px); right: clamp(16px, 3vw, 30px); border-width: 0 1px 1px 0; }
+
+  /* ─── SECTIONS ─── */
+  section {
+    max-width: min(820px, 100%);
+    margin: 0 auto;
+    padding: clamp(50px, 8vw, 100px) clamp(20px, 6vw, 60px);
+    position: relative;
+  }
+
+  section + section {
+    border-top: 1px solid var(--border);
+  }
+
+  /* ─── CHAPTER HEADER ─── */
+  .ch-eyebrow {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(9px, 1.4vw, 11px);
+    letter-spacing: 5px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .ch-eyebrow::after {
+    content: '';
+    flex: 1;
+    max-width: 80px;
+    height: 1px;
+    background: linear-gradient(90deg, var(--border), transparent);
+  }
+
+  .ch-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(22px, 4vw, 38px);
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1.25;
+    margin-bottom: clamp(20px, 3vw, 32px);
+  }
+
+  .ch-line {
+    width: 50px;
+    height: 2px;
+    background: var(--gold);
+    margin-bottom: clamp(28px, 4vw, 44px);
+  }
+
+  /* ─── BODY TEXT ─── */
+  .prose p {
+    font-size: clamp(16px, 2.2vw, 18px);
+    color: rgba(240,236,224,0.78);
+    margin-bottom: 20px;
+  }
+
+  .prose strong { color: var(--gold3); font-weight: 600; }
+  .prose em { color: rgba(240,236,224,0.55); font-style: italic; }
+
+  .intro-pull {
+    font-size: clamp(18px, 2.8vw, 22px);
+    font-style: italic;
+    color: rgba(240,236,224,0.5);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: clamp(20px, 3vw, 30px);
+    margin-bottom: clamp(24px, 3vw, 36px);
+    line-height: 1.75;
+  }
+
+  /* ─── HOW IT WORKS GRID ─── */
+  .how-grid {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    margin: clamp(24px, 4vw, 40px) 0;
+  }
+
+  .how-item {
+    display: grid;
+    grid-template-columns: clamp(52px, 8vw, 70px) 1fr;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .how-item:last-child { border-bottom: none; }
+
+  .how-num {
+    background: var(--goldfade);
+    border-right: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(18px, 3vw, 26px);
+    font-weight: 700;
+    color: var(--gold);
+    padding: clamp(16px, 3vw, 24px) 0;
+  }
+
+  .how-content { padding: clamp(16px, 3vw, 24px) clamp(16px, 3vw, 28px); }
+
+  .how-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(12px, 1.8vw, 15px);
+    color: var(--gold2);
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+
+  .how-desc {
+    font-size: clamp(14px, 2vw, 16px);
+    color: rgba(240,236,224,0.7);
+    margin: 0;
+    line-height: 1.7;
+  }
+
+  /* ─── DEPARTMENT CARD ─── */
+  .dept-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--gold);
+    padding: clamp(24px, 4vw, 44px);
+    margin: clamp(28px, 4vw, 44px) 0;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+
+  .dept-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(200,168,75,0.05) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .dept-card:hover {
+    border-color: rgba(200,168,75,0.4);
+    transform: translateY(-2px);
+  }
+
+  .dept-header {
+    display: flex;
+    align-items: center;
+    gap: clamp(12px, 2vw, 18px);
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+
+  .dept-icon {
+    font-size: clamp(24px, 4vw, 32px);
+    width: clamp(48px, 8vw, 60px);
+    height: clamp(48px, 8vw, 60px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--goldfade);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+
+  .dept-name {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(16px, 2.5vw, 20px);
+    font-weight: 700;
+    color: var(--gold2);
+  }
+
+  .dept-num {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(9px, 1.4vw, 11px);
+    letter-spacing: 3px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .dept-tagline {
+    font-style: italic;
+    color: var(--muted);
+    font-size: clamp(13px, 1.9vw, 16px);
+    margin-bottom: clamp(18px, 3vw, 26px);
+    padding-bottom: clamp(14px, 2vw, 20px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* ─── XP LIST ─── */
+  .xp-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .xp-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: clamp(9px, 1.5vw, 12px) clamp(12px, 2vw, 16px);
+    background: rgba(0,0,0,0.25);
+    border-left: 2px solid transparent;
+    gap: clamp(10px, 2vw, 20px);
+    transition: background 0.2s;
+  }
+
+  .xp-item:hover { background: rgba(0,0,0,0.4); }
+  .xp-item.pos { border-left-color: var(--gold); }
+  .xp-item.neg { border-left-color: var(--red); }
+
+  .xp-action {
+    color: rgba(240,236,224,0.8);
+    font-size: clamp(13px, 1.9vw, 16px);
+    flex: 1;
+    line-height: 1.4;
+  }
+
+  .xp-val {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(11px, 1.6vw, 13px);
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .xp-val.p { color: var(--gold2); }
+  .xp-val.n { color: #c05050; }
+
+  /* ─── LEVEL TABLE ─── */
+  .level-wrap {
+    overflow-x: auto;
+    margin: clamp(20px, 3vw, 36px) 0;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 280px;
+  }
+
+  thead th {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(9px, 1.4vw, 11px);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    padding: clamp(10px, 2vw, 16px) clamp(14px, 2.5vw, 24px);
+    text-align: left;
+    border-bottom: 1px solid var(--gold);
+    background: var(--goldfade);
+    white-space: nowrap;
+  }
+
+  tbody td {
+    padding: clamp(10px, 1.8vw, 14px) clamp(14px, 2.5vw, 24px);
+    border-bottom: 1px solid rgba(200,168,75,0.07);
+    color: rgba(240,236,224,0.8);
+    font-size: clamp(13px, 2vw, 16px);
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: rgba(200,168,75,0.04); }
+
+  .lv-num {
+    font-family: 'Cinzel', serif;
+    font-weight: 700;
+    color: var(--gold2);
+    font-size: clamp(15px, 2.5vw, 20px);
+  }
+
+  .lv-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(12px, 1.8vw, 14px);
+    letter-spacing: 1px;
+    color: var(--white);
+  }
+
+  /* ─── RULE BLOCK ─── */
+  .rule {
+    border-left: 2px solid var(--gold);
+    padding: clamp(16px, 2.5vw, 22px) clamp(18px, 3vw, 30px);
+    margin: clamp(14px, 2vw, 20px) 0;
+    background: rgba(200,168,75,0.03);
+    transition: background 0.2s;
+  }
+
+  .rule:hover { background: rgba(200,168,75,0.06); }
+
+  .rule-label {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(9px, 1.4vw, 11px);
+    letter-spacing: 3px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .rule p {
+    color: rgba(240,236,224,0.8);
+    font-size: clamp(14px, 2vw, 16px);
+    margin: 0;
+    line-height: 1.7;
+  }
+
+  /* ─── QUESTIONS ─── */
+  .q-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: clamp(20px, 3vw, 34px) 0;
+  }
+
+  .q-item {
+    display: flex;
+    gap: clamp(14px, 2.5vw, 22px);
+    align-items: flex-start;
+    padding: clamp(14px, 2.5vw, 20px) clamp(16px, 3vw, 24px);
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    transition: border-color 0.2s;
+  }
+
+  .q-item:hover { border-color: rgba(200,168,75,0.35); }
+
+  .q-num {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(18px, 3vw, 24px);
+    font-weight: 700;
+    color: var(--gold);
+    flex-shrink: 0;
+    line-height: 1.2;
+  }
+
+  .q-text {
+    color: rgba(240,236,224,0.8);
+    font-size: clamp(14px, 2vw, 17px);
+    padding-top: 2px;
+    line-height: 1.65;
+  }
+
+  /* ─── DAY GRID ─── */
+  .day-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: clamp(20px, 3vw, 34px) 0;
+  }
+
+  .day-item {
+    display: grid;
+    grid-template-columns: clamp(58px, 10vw, 80px) 1fr;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .day-item:hover { border-color: rgba(200,168,75,0.35); }
+
+  .day-lbl {
+    background: var(--goldfade);
+    border-right: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cinzel', serif;
+    font-size: clamp(9px, 1.4vw, 11px);
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 1px;
+    text-align: center;
+    padding: clamp(14px, 2.5vw, 18px) 8px;
+  }
+
+  .day-txt {
+    padding: clamp(12px, 2vw, 16px) clamp(14px, 2.5vw, 22px);
+    font-size: clamp(13px, 1.9vw, 16px);
+    color: rgba(240,236,224,0.8);
+    line-height: 1.6;
+  }
+
+  /* ─── MISTAKE BLOCK ─── */
+  .mistake {
+    background: var(--redfade);
+    border: 1px solid rgba(160,48,48,0.25);
+    border-left: 3px solid var(--red);
+    padding: clamp(16px, 2.5vw, 22px) clamp(18px, 3vw, 26px);
+    margin: clamp(12px, 2vw, 18px) 0;
+  }
+
+  .mistake-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(10px, 1.5vw, 12px);
+    color: #c05050;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+
+  .mistake p {
+    font-size: clamp(13px, 1.9vw, 15px);
+    color: rgba(240,236,224,0.7);
+    margin: 0;
+    line-height: 1.7;
+  }
+
+  /* ─── FINAL SECTION ─── */
+  .final {
+    min-height: 70vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: clamp(60px, 10vw, 120px) clamp(20px, 6vw, 60px);
+    position: relative;
+    overflow: hidden;
+    border-top: 1px solid var(--border);
+  }
+
+  .final::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 70% 70% at 50% 50%, rgba(200,168,75,0.05) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .final-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(24px, 5vw, 44px);
+    color: var(--gold2);
+    margin-bottom: clamp(20px, 3vw, 32px);
+    text-shadow: 0 0 60px rgba(200,168,75,0.25);
+    position: relative;
+  }
+
+  .final-text {
+    max-width: min(540px, 90%);
+    font-size: clamp(16px, 2.3vw, 19px);
+    font-style: italic;
+    color: rgba(240,236,224,0.55);
+    line-height: 1.9;
+    margin-bottom: clamp(36px, 5vw, 56px);
+    position: relative;
+  }
+
+  .final-cta {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(14px, 2.2vw, 20px);
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: clamp(2px, 0.5vw, 4px);
+    position: relative;
+  }
+
+  .brand-footer {
+    margin-top: clamp(50px, 7vw, 80px);
+    font-family: 'Cinzel', serif;
+    font-size: clamp(9px, 1.3vw, 11px);
+    letter-spacing: 4px;
+    color: var(--muted);
+    text-transform: uppercase;
+    opacity: 0.45;
+    position: relative;
+  }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.3; transform: scaleY(0.8); }
+    50%       { opacity: 1;   transform: scaleY(1); }
+  }
+
+  /* Scroll-reveal */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.65s ease, transform 0.65s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ─── MOBILE TWEAKS ─── */
+  @media (max-width: 480px) {
+    .dept-card { padding: 20px 16px; }
+    .hero h1 { font-size: clamp(22px, 7vw, 34px); }
+  }
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-brand" href="#">Altiora Labs</a>
+  <ul class="nav-chapters">
+    <li><a href="#ch1">Why</a></li>
+    <li><a href="#ch2">System</a></li>
+    <li><a href="#ch3">Departments</a></li>
+    <li><a href="#ch4">Levels</a></li>
+    <li><a href="#ch5">Rules</a></li>
+    <li><a href="#ch6">Start</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-grid"></div>
+  <div class="corners">
+    <div class="corner tl"></div><div class="corner tr"></div>
+    <div class="corner bl"></div><div class="corner br"></div>
+  </div>
+
+  <div class="hero-label">Altiora Labs &nbsp;·&nbsp; The Life Framework Series</div>
+  <div class="hero-badge">⚡</div>
+  <h1>The Secret XP System<br>That Fixed My Life</h1>
+  <div class="hero-sub">A Framework for Turning Real Life Into a Game You Actually Win</div>
+  <div class="hero-divider"></div>
+  <p class="hero-desc">What video games figured out decades ago — and how you can use it to build discipline, momentum, and a life you're proud of.</p>
+  <div class="hero-scroll">
+    <span>Begin Reading</span>
+    <div class="scroll-line"></div>
+  </div>
+</div>
+
+<!-- NOTE -->
+<section class="reveal">
+  <div class="ch-eyebrow">✦ &nbsp; A Note Before You Begin</div>
+  <div class="prose">
+    <p>You've tried motivation. You've tried discipline. You've tried waking up at 5AM, cold showers, vision boards, and that one YouTube video that fired you up for exactly three days.</p>
+    <p>None of it stuck. Not because you're lazy. But because your brain wasn't built for abstract goals — it was built for <strong>immediate rewards.</strong></p>
+    <p>That's exactly what this system exploits. Welcome to the XP System.</p>
+  </div>
+</section>
+
+<!-- CH 1 -->
+<section id="ch1" class="reveal">
+  <div class="ch-eyebrow">Chapter One</div>
+  <h2 class="ch-title">Why Your Brain Quits On You</h2>
+  <div class="ch-line"></div>
+  <div class="prose">
+    <p class="intro-pull">Every time you set a goal, your brain does a quick calculation: <em>"How much effort does this take, and when do I get rewarded?"</em></p>
+    <p>If the reward is too far away — say, losing 10kg in 3 months — your brain files it under "not urgent" and moves on. This is why you start strong and fade out by week two.</p>
+    <p>Video games solved this problem decades ago. In games, every action gives you <strong>immediate feedback.</strong> Kill an enemy — XP. Complete a quest — XP. Level up — dopamine hit. Your brain stays locked in because the reward loop never stops.</p>
+    <p>The XP System brings that exact mechanic into your real life. Every good action earns points. Points add up. You level up. Your brain gets its hit. You keep going. Simple. Ruthlessly effective.</p>
+  </div>
+</section>
+
+<!-- CH 2 -->
+<section id="ch2" class="reveal">
+  <div class="ch-eyebrow">Chapter Two</div>
+  <h2 class="ch-title">How The System Works</h2>
+  <div class="ch-line"></div>
+  <div class="prose">
+    <p>The XP System runs on three core components. Master these and you master the game.</p>
+  </div>
+  <div class="how-grid">
+    <div class="how-item">
+      <div class="how-num">1</div>
+      <div class="how-content">
+        <div class="how-title">Life Departments</div>
+        <p class="how-desc">The areas of your life you're actively building. Think of them like character stats in an RPG — each levels up independently.</p>
+      </div>
+    </div>
+    <div class="how-item">
+      <div class="how-num">2</div>
+      <div class="how-content">
+        <div class="how-title">XP Values</div>
+        <p class="how-desc">Every action inside each department has a point value. Small actions, small XP. Hard actions, big XP. Negative actions lose you points.</p>
+      </div>
+    </div>
+    <div class="how-item">
+      <div class="how-num">3</div>
+      <div class="how-content">
+        <div class="how-title">Levels</div>
+        <p class="how-desc">As your XP accumulates, you level up within each department. New levels unlock new challenges and keep the game moving forward.</p>
+      </div>
+    </div>
+  </div>
+  <div class="prose"><p>No complicated apps. No expensive subscriptions. Just a system that makes doing hard things feel like winning.</p></div>
+</section>
+
+<!-- CH 3 — DEPARTMENTS -->
+<section id="ch3" class="reveal">
+  <div class="ch-eyebrow">Chapter Three</div>
+  <h2 class="ch-title">Your Six Life Departments</h2>
+  <div class="ch-line"></div>
+  <div class="prose"><p>These are the six departments your character is built across. Each represents a critical dimension of a well-lived life.</p></div>
+
+  <div class="dept-card reveal">
+    <div class="dept-header">
+      <div class="dept-icon">🏋️</div>
+      <div><div class="dept-num">Department 01</div><div class="dept-name">Fitness & Health</div></div>
+    </div>
+    <p class="dept-tagline">Your body is the hardware everything else runs on.</p>
+    <ul class="xp-list">
+      <li class="xp-item pos"><span class="xp-action">Workout completed</span><span class="xp-val p">+50 XP</span></li>
+      <li class="xp-item pos"><span class="xp-action">Walked 8,000+ steps</span><span class="xp-val p">+20 XP</span></li>
+      <li class="xp-item pos"><span class="xp-action">Ate a clean meal (no junk)</span><span class="xp-val p">+10 XP</span></li>
+      <li class="xp-item pos"><span class="xp-action">Slept 7+ hours</span><span class="xp-val p">+25 XP</span></li>
+      <li class="xp-item pos"><span class="xp-action">Drank 2L+ of water</span><span class="xp-val p">+15 XP</span></li>
+      <li class="xp-item neg"><span class="xp-action">Skipped workout with no valid reason</span><span class="xp-val n">−40 XP</span></li>
+      <li class="xp-item neg"><span class="xp-action">Ate junk food</span><span class="xp-val n">−10 XP</span></li>
+    </ul>
+  </div>
+
+  <div class="dept-card reveal">
+    <div class="dept-header">
+      <div class="dept-icon">📚</div>
+      <div><div class="dept-num">Department 02</div><div class="dept-name">Study & Work</div></div>
+    </div>
+    <p class="dept-tagline">Your mind is your most valuable asset. Sharpen it daily.</p>
+    <ul class="xp-list">
+      <li class="xp-item pos"><span class="xp-action">Completed a deep work session (90+ mins)</span><span class="xp-val p">+60 XP</span></li>
+      <li class="xp-item pos"><span class="xp-action">Learned something new and took notes</span><span class="xp-val p">+30 XP</span></li>
+      <li class="xp-item pos"><span class="xp-action">Finished a task you'd been avoiding</span><span class="xp-val p">+40 XP</span></li>
+      <li class="xp-item pos"><span class="xp-action">Read for 30+ minutes</span><span class="xp-val p">+25 XP</span></li>
+      <li class="xp-item neg"><span class="xp-action">Spent 2+ hours on social media aimlessly</span><span class="xp-val n">−30 XP</span></li>
+      <li class="xp-item neg"><span class="xp-action">Missed a deadline</span><span class="xp-val n">−50 XP</span></li>
+    </ul>
+  </div>
+
+  <div class="dept-card reveal">
+    <div class="dept-header">
+      <div class="dept-icon">👥</div>
+      <div><div class="dept-num">Department 03</div><div class="dept-name">Social Life</div></div>
+    </div>
+    <p class="dept-tagline">Humans are wired for connection. Don't let this stat rot.</p>
+    <ul class="xp-list">
+      <li class="xp-item pos"><span class="xp-action">Had a meaningful conversation</span><span class="xp-val p">+30 XP</span></li>
+      <li class="xp-item pos"><span class="xp-action">Reached out to someone you've been avoiding</span><span class="xp-val p">+40 XP</span></li>
+      <li class="xp-item pos"><span class="xp-action">Made someone's day better</span><span class="xp-val p">+25 XP</span></li>
+      <li class="xp-item pos"><span class="xp-action">Met someone new and had a real conversation</span><span class="xp-val p">+35 XP</span></li>
+      <li class="xp-item neg"><span class="xp-action">Cancelled plans out of laziness</span><span class="xp-val n">−25 XP</span></li>
+      <li class="xp-item neg"><span class="xp-action">Spent whole day without real human interaction</span><span class="xp-val n">−15 XP</span></li>
+    </ul>
+  </div>
+
+  <div class="dept-card reveal">
+    <div class="dept-header">
+      <div class="dept-icon">🧠</div>
+      <div><div class="dept-num">Department 04</div><div class="dept-name">Mental Health</div></div>
+    </div>
+    <p class="dept-tagline">You can't pour from an empty cup.</p>
+    <ul class="xp-list">
+      <li class="xp-item pos"><span class="xp-action">Journaled for 10+ minutes</span><span class="xp-val p">+30 XP</span></li>
+      <li class="xp-item pos"><span class="xp-action">Meditated for 10+ minutes</span><span class="xp-val p">+35 XP</span></li>
+      <li class="xp-item pos"><span class="xp-action">Identified and processed a negative emotion</span><span class="xp-val p">+25 XP</span></li>
+      <li class="xp-item pos"><span class="xp-action">Took a proper rest day</span><span class="xp-val p">+20 XP</span></li>
+      <li class="xp-item neg"><span class="xp-action">Doom scrolled for 1+ hour before bed</span><span class="xp-val n">−20 XP</span></li>
+      <li class="xp-item neg"><span class="xp-action">Ignored a mental health red flag</span><span class="xp-val n">−30 XP</span></li>
+    </ul>
+  </div>
+
+  <div class="dept-card reveal">
+    <div class="dept-header">
+      <div class="dept-icon">⚡</div>
+      <div><div class="dept-num">Department 05</div><div class="dept-name">Habits & Discipline</div></div>
+    </div>
+    <p class="dept-tagline">This is the engine. Everything else depends on it.</p>
+    <ul class="xp-list">
+      <li class="xp-item pos"><span class="xp-action">Completed your full morning routine</span><span class="xp-val p">+40 XP</span></li>
+      <li class="xp-item pos"><span class="xp-action">Kept a promise to yourself</span><span class="xp-val p">+35 XP</span></li>
+      <li class="xp-item pos"><span class="xp-action">Did the hard thing first</span><span class="xp-val p">+30 XP</span></li>
+      <li class="xp-item pos"><span class="xp-action">Maintained a streak (per day)</span><span class="xp-val p">+15 XP</span></li>
+      <li class="xp-item neg"><span class="xp-action">Broke a streak</span><span class="xp-val n">−35 XP</span></li>
+      <li class="xp-item neg"><span class="xp-action">Made an excuse instead of taking action</span><span class="xp-val n">−25 XP</span></li>
+    </ul>
+  </div>
+
+  <div class="dept-card reveal">
+    <div class="dept-header">
+      <div class="dept-icon">💰</div>
+      <div><div class="dept-num">Department 06</div><div class="dept-name">Money & Finance</div></div>
+    </div>
+    <p class="dept-tagline">Financial clarity is a superpower most people never develop.</p>
+    <ul class="xp-list">
+      <li class="xp-item pos"><span class="xp-action">Tracked all expenses for the day</span><span class="xp-val p">+20 XP</span></li>
+      <li class="xp-item pos"><span class="xp-action">Saved money instead of impulse buying</span><span class="xp-val p">+30 XP</span></li>
+      <li class="xp-item pos"><span class="xp-action">Learned something about personal finance</span><span class="xp-val p">+25 XP</span></li>
+      <li class="xp-item pos"><span class="xp-action">Made progress on an income stream</span><span class="xp-val p">+50 XP</span></li>
+      <li class="xp-item neg"><span class="xp-action">Impulse bought something unnecessary</span><span class="xp-val n">−25 XP</span></li>
+      <li class="xp-item neg"><span class="xp-action">Ignored your finances for the week</span><span class="xp-val n">−30 XP</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- CH 4 — LEVELS -->
+<section id="ch4" class="reveal">
+  <div class="ch-eyebrow">Chapter Four — Five</div>
+  <h2 class="ch-title">Character Sheet & The Leveling System</h2>
+  <div class="ch-line"></div>
+  <div class="prose">
+    <p>Your Character Sheet is your player profile. It tracks your character name, current level per department, XP totals, streak counter, and weekly score.</p>
+    <p>Here's how levels work across all departments. Your goal isn't to rush to Level 8 — your goal is to keep playing.</p>
+  </div>
+  <div class="level-wrap">
+    <table>
+      <thead><tr><th>Level</th><th>XP Required</th><th>Title</th></tr></thead>
+      <tbody>
+        <tr><td><span class="lv-num">1</span></td><td>0 – 499</td><td><span class="lv-title">Rookie</span></td></tr>
+        <tr><td><span class="lv-num">2</span></td><td>500 – 1,499</td><td><span class="lv-title">Initiate</span></td></tr>
+        <tr><td><span class="lv-num">3</span></td><td>1,500 – 3,499</td><td><span class="lv-title">Challenger</span></td></tr>
+        <tr><td><span class="lv-num">4</span></td><td>3,500 – 6,999</td><td><span class="lv-title">Skilled</span></td></tr>
+        <tr><td><span class="lv-num">5</span></td><td>7,000 – 12,999</td><td><span class="lv-title">Elite</span></td></tr>
+        <tr><td><span class="lv-num">6</span></td><td>13,000 – 21,999</td><td><span class="lv-title">Expert</span></td></tr>
+        <tr><td><span class="lv-num">7</span></td><td>22,000 – 34,999</td><td><span class="lv-title">Master</span></td></tr>
+        <tr><td><span class="lv-num">8</span></td><td>35,000+</td><td><span class="lv-title">Legend</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- CH 5 — RULES -->
+<section id="ch5" class="reveal">
+  <div class="ch-eyebrow">Chapter Six</div>
+  <h2 class="ch-title">The Rules</h2>
+  <div class="ch-line"></div>
+  <div class="rule reveal"><div class="rule-label">Rule 01 — Log Daily, No Exceptions</div><p>Missing a day of logging breaks the feedback loop. Even bad days get logged. <em>Especially</em> bad days.</p></div>
+  <div class="rule reveal"><div class="rule-label">Rule 02 — Never Award XP You Didn't Earn</div><p>The system only works if you're honest with yourself. Fake XP equals fake progress.</p></div>
+  <div class="rule reveal"><div class="rule-label">Rule 03 — Negative XP is Information, Not Punishment</div><p>When you lose points, don't spiral. Ask: <em>"What caused this and what do I do differently tomorrow?"</em></p></div>
+  <div class="rule reveal"><div class="rule-label">Rule 04 — Weekly Reviews Are Mandatory</div><p>Every Sunday, review your XP across all departments. Identify your weakest one. Make it your focus next week.</p></div>
+  <div class="rule reveal"><div class="rule-label">Rule 05 — Customize Your XP Values</div><p>The values here are starting points. After 2 weeks, adjust them to fit your life. Make it yours.</p></div>
+
+  <div style="margin-top: clamp(36px, 5vw, 56px);">
+    <div class="ch-eyebrow">Chapter Seven</div>
+    <h2 class="ch-title" style="font-size: clamp(20px, 3.5vw, 32px);">The Weekly Review</h2>
+    <div class="ch-line"></div>
+    <div class="prose"><p>Every Sunday, sit down for 20 minutes and answer these five questions. Write them down. This is where real growth happens.</p></div>
+    <div class="q-list">
+      <div class="q-item reveal"><div class="q-num">1</div><div class="q-text">What was my total XP this week across all departments?</div></div>
+      <div class="q-item reveal"><div class="q-num">2</div><div class="q-text">Which department was my strongest? Why?</div></div>
+      <div class="q-item reveal"><div class="q-num">3</div><div class="q-text">Which department was my weakest? Why?</div></div>
+      <div class="q-item reveal"><div class="q-num">4</div><div class="q-text">What one thing cost me the most XP this week?</div></div>
+      <div class="q-item reveal"><div class="q-num">5</div><div class="q-text">What is my single focus for next week?</div></div>
+    </div>
+  </div>
+
+  <div style="margin-top: clamp(36px, 5vw, 56px);">
+    <div class="ch-eyebrow">Chapter Eight</div>
+    <h2 class="ch-title" style="font-size: clamp(20px, 3.5vw, 32px);">Common Mistakes to Avoid</h2>
+    <div class="ch-line"></div>
+    <div class="mistake reveal"><div class="mistake-title">✗ Mistake 01 — Tracking Too Many Actions at Once</div><p>Start with 3–5 actions per department maximum. Complexity kills consistency every time.</p></div>
+    <div class="mistake reveal"><div class="mistake-title">✗ Mistake 02 — Making Every Action Worth Huge XP</div><p>If everything is worth 100 XP, nothing means anything. Keep values proportional to actual effort.</p></div>
+    <div class="mistake reveal"><div class="mistake-title">✗ Mistake 03 — Skipping Negative XP</div><p>Negative XP is what makes the system honest. Without it, you're just journaling with extra steps.</p></div>
+    <div class="mistake reveal"><div class="mistake-title">✗ Mistake 04 — Comparing Your Score to Others</div><p>Your XP reflects your life, your baseline, your battles. Someone else's score is irrelevant.</p></div>
+    <div class="mistake reveal"><div class="mistake-title">✗ Mistake 05 — Quitting After a Bad Week</div><p>A bad week is data. The best players take their losses and come back stronger the next session.</p></div>
+  </div>
+</section>
+
+<!-- CH 6 — 7 DAYS -->
+<section id="ch6" class="reveal">
+  <div class="ch-eyebrow">Chapter Nine</div>
+  <h2 class="ch-title">Your First 7 Days</h2>
+  <div class="ch-line"></div>
+  <div class="prose"><p>Follow this precisely and you'll have real momentum by Day 7.</p></div>
+  <div class="day-list">
+    <div class="day-item reveal"><div class="day-lbl">DAY 1</div><div class="day-txt">Set up your Character Sheet. Write your character name. Start at Level 1 in all departments.</div></div>
+    <div class="day-item reveal"><div class="day-lbl">DAY 2</div><div class="day-txt">Choose 3 actions per department you'll track this week. Keep it simple — complexity kills momentum.</div></div>
+    <div class="day-item reveal"><div class="day-lbl">DAY 3</div><div class="day-txt">Log your first full day of XP. Don't aim for perfection. Aim for completion.</div></div>
+    <div class="day-item reveal"><div class="day-lbl">DAY 4</div><div class="day-txt">Review Day 3. What earned you the most XP? Do more of that deliberately.</div></div>
+    <div class="day-item reveal"><div class="day-lbl">DAY 5</div><div class="day-txt">Identify your weakest department so far. Add one specific action to strengthen it today.</div></div>
+    <div class="day-item reveal"><div class="day-lbl">DAY 6</div><div class="day-txt">Share your character sheet in the community. Accountability multiplies results significantly.</div></div>
+    <div class="day-item reveal"><div class="day-lbl">DAY 7</div><div class="day-txt">Do your first Weekly Review. Write your answers down. Set your Week 2 focus.</div></div>
+  </div>
+</section>
+
+<!-- FINAL -->
+<div class="final reveal">
+  <div class="corners">
+    <div class="corner tl"></div><div class="corner tr"></div>
+    <div class="corner bl"></div><div class="corner br"></div>
+  </div>
+  <div class="final-title">Now Go Earn Your XP.</div>
+  <p class="final-text">Most self-improvement advice asks you to become a different person overnight. This system doesn't. It just asks you to play the game one day at a time, earn your XP honestly, and trust that the levels will come.<br><br>The people who stick with this don't do it because they're more motivated than you. They do it because the game is too fun to quit.</p>
+  <div class="final-cta">⚡ &nbsp; The Game Starts Now &nbsp; ⚡</div>
+  <div class="brand-footer">© 2025 Altiora Labs &nbsp;·&nbsp; All Rights Reserved &nbsp;·&nbsp; Unauthorized distribution prohibited</div>
+</div>
+
+<script>
+  // Progress bar
+  window.addEventListener('scroll', () => {
+    const scrolled = window.scrollY;
+    const total = document.documentElement.scrollHeight - window.innerHeight;
+    document.getElementById('progress').style.width = (scrolled / total * 100) + '%';
+  });
+
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
